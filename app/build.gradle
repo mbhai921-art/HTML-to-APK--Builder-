@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.htmltoapk.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId project.hasProperty('appId') ? project.property('appId') : 'com.htmltoapk.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName project.hasProperty('appVersion') ? project.property('appVersion') : '1.0'
+        manifestPlaceholders = [appName: project.hasProperty('appName') ? project.property('appName') : 'My HTML App']
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
