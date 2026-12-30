@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Generator Bill Hisab</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-4 pb-12">
+  <div class="max-w-md mx-auto space-y-4">
+
+    <!-- Simple Title + Rate Box -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 text-center">
+      <h1 class="text-xl font-extrabold text-gray-900">Generator Bill Hisab</h1>
+      <div class="mt-2.5 inline-flex items-center justify-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <label for="rateInput" class="text-sm font-semibold text-amber-900">1 Ghanta = ₹</label>
+        <input id="rateInput" type="number" min="1" step="10" value="1200"
+          class="w-24 text-center text-base font-extrabold text-gray-900 bg-white border border-amber-300 rounded-lg py-1 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      </div>
+      <p class="mt-1.5 text-xs font-medium text-gray-500">
+        1 Minute ka rate = <strong id="perMinText" class="text-gray-800 tabular-nums">₹20</strong>
+      </p>
+    </div>
+
+    <!-- Main Calculator Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-5 space-y-5">
+
+      <!-- Inputs -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Ghante -->
+        <div class="text-center">
+          <label for="hoursInput" class="block text-sm font-bold text-gray-700 mb-2">Ghante</label>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="hoursMinus" aria-label="Ghante kam karein"
+              class="w-11 h-12 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl font-bold text-gray-800 cursor-pointer shrink-0">−</button>
+            <input id="hoursInput" type="number" min="0" max="999" value="2"
+              class="w-full min-w-0 h-12 text-center text-2xl font-extrabold text-gray-900 bg-gray-50 border-2 border-gray-300 rounded-xl tabular-nums focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            <button type="button" id="hoursPlus" aria-label="Ghante badhayein"
+              class="w-11 h-12 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl font-bold text-gray-800 cursor-pointer shrink-0">+</button>
+          </div>
+        </div>
+
+        <!-- Minute -->
+        <div class="text-center">
+          <label for="minutesInput" class="block text-sm font-bold text-gray-700 mb-2">Minute</label>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="minutesMinus" aria-label="Minute kam karein"
+              class="w-11 h-12 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl font-bold text-gray-800 cursor-pointer shrink-0">−</button>
+            <input id="minutesInput" type="number" min="0" max="5999" value="13"
+              class="w-full min-w-0 h-12 text-center text-2xl font-extrabold text-gray-900 bg-gray-50 border-2 border-gray-300 rounded-xl tabular-nums focus:outline-none focus:border-emerald-600 focus:bg-white" />
+            <button type="button" id="minutesPlus" aria-label="Minute badhayein"
+              class="w-11 h-12 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-2xl font-bold text-gray-800 cursor-pointer shrink-0">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big Answer Box -->
+      <div class="bg-emerald-600 text-white rounded-2xl p-5 text-center shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Kul Bill</p>
+        <p id="totalDisplay" class="text-5xl font-extrabold mt-1 tabular-nums">₹2,660</p>
+        <p id="detailDisplay" class="mt-2.5 text-sm font-medium text-emerald-50 tabular-nums">
+          2 ghante = ₹2,400 &nbsp;+&nbsp; 13 min = ₹260
+        </p>
+      </div>
+
+      <!-- Quick Buttons -->
+      <div>
+        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2 text-center">Jaldi Dabayein</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-h="0" data-m="15" class="preset-btn py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 text-sm font-bold text-gray-800 cursor-pointer transition">15 min</button>
+          <button type="button" data-h="0" data-m="18" class="preset-btn py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 text-sm font-bold text-gray-800 cursor-pointer transition">18 min</button>
+          <button type="button" data-h="0" data-m="30" class="preset-btn py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 text-sm font-bold text-gray-800 cursor-pointer transition">30 min</button>
+          <button type="button" data-h="0" data-m="45" class="preset-btn py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 text-sm font-bold text-gray-800 cursor-pointer transition">45 min</button>
+          <button type="button" data-h="1" data-m="0" class="preset-btn py-2.5 px-2 rounded-xl bg-gray-100 hover:bg-emerald-50 hover:border-emerald-400 border border-gray-200 text-sm font-bold text-gray-800 cursor-pointer transition">1 ghanta</button>
+          <button type="button" data-h="2" data-m="13" class="preset-btn py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-sm font-bold text-amber-900 cursor-pointer transition">2 hr 13 min</button>
+        </div>
+      </div>
+
+      <!-- Save for a Person (Date + Partial/Full Payment) -->
+      <div class="pt-3.5 border-t border-gray-200 space-y-3">
+        <p class="text-xs font-bold text-gray-600 uppercase tracking-wide">
+          Kis ke naam aur kis date ka likhna hai?
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="customerNameInput" type="text" maxlength="40" placeholder="Naam (jaise: Ramesh)"
+            class="w-full h-11 px-3 rounded-xl bg-gray-50 border-2 border-gray-300 text-sm font-semibold text-gray-900 focus:outline-none focus:border-emerald-600 focus:bg-white" />
+          <input id="entryDateInput" type="date" aria-label="Tarikh (Date)"
+            class="w-full h-11 px-3 rounded-xl bg-gray-50 border-2 border-gray-300 text-sm font-semibold text-gray-900 tabular-nums focus:outline-none focus:border-emerald-600 focus:bg-white" />
+        </div>
+
+        <!-- Payment Status Choice -->
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Payment status">
+          <button type="button" id="statusDueBtn"
+            class="py-2 px-1 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition bg-amber-100 border-amber-400 text-amber-900">
+            Baaki hai
+          </button>
+          <button type="button" id="statusPartialBtn"
+            class="py-2 px-1 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition bg-gray-50 border-gray-200 text-gray-600 hover:bg-blue-50">
+            Kuch Mila
+          </button>
+          <button type="button" id="statusPaidBtn"
+            class="py-2 px-1 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition bg-gray-50 border-gray-200 text-gray-600 hover:bg-emerald-50">
+            Payment Mil Gaya
+          </button>
+        </div>
+
+        <!-- Partial Payment Amount Box -->
+        <div id="partialInputWrap" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="partialAmountInput" class="text-xs font-bold text-blue-900">Kitna ₹ mila?</label>
+            <input id="partialAmountInput" type="number" min="0" step="10" placeholder="0"
+              class="w-28 h-9 px-2.5 text-right rounded-lg bg-white border border-blue-300 text-sm font-extrabold text-gray-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+          <p class="text-xs font-bold text-blue-800 text-right tabular-nums">
+            Baaki bachega: <span id="partialRemainingText">₹0</span>
+          </p>
+        </div>
+
+        <button type="button" id="saveCustomerBtn"
+          class="w-full h-12 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-gray-950 text-sm font-extrabold cursor-pointer transition shadow-sm">
+          Date ke Saath Save Karein
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="copyBtn"
+          class="py-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold cursor-pointer transition">
+          Bill Copy Karein
+        </button>
+        <button type="button" id="clearBtn"
+          class="py-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 text-sm font-bold cursor-pointer transition">
+          Zero Karein
+        </button>
+      </div>
+    </div>
+
+    <!-- Logo ka Hisaab (Date-wise Customer List) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-gray-900">Logo ka Hisaab (<span id="customerCount" class="tabular-nums">0</span>)</h2>
+        <select id="dateFilterSelect" aria-label="Date filter"
+          class="text-xs font-bold text-gray-800 bg-white border border-gray-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+          <option value="all">Sabhi Dates</option>
+        </select>
+      </div>
+
+      <!-- Jama / Baaki Summary -->
+      <div class="grid grid-cols-3 divide-x divide-gray-200 border-b border-gray-200 bg-white text-center">
+        <div class="py-2.5 px-1.5">
+          <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wide">Mil Gaya</p>
+          <p id="paidTotalDisplay" class="text-base font-extrabold text-emerald-700 tabular-nums">₹0</p>
+        </div>
+        <div class="py-2.5 px-1.5">
+          <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wide">Baaki</p>
+          <p id="dueTotalDisplay" class="text-base font-extrabold text-amber-700 tabular-nums">₹0</p>
+        </div>
+        <div class="py-2.5 px-1.5">
+          <p class="text-[10px] font-bold text-gray-600 uppercase tracking-wide">Total</p>
+          <p id="grandTotalDisplay" class="text-base font-extrabold text-gray-900 tabular-nums">₹0</p>
+        </div>
+      </div>
+
+      <!-- Date-wise Grouped List -->
+      <div id="customerList"></div>
+
+      <!-- List Actions -->
+      <div id="listActions" class="hidden px-4 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-2">
+        <button type="button" id="copyAllBtn"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
+          Poora Hisaab Copy Karein
+        </button>
+        <button type="button" id="clearAllBtn"
+          class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer transition">
+          Sab Hatayein
+        </button>
+      </div>
+    </div>
+
+    <!-- Simple Rate Chart -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-gray-800">Seedha Rate Chart</h2>
+        <span class="text-xs font-medium text-gray-500">Touch karke chunein</span>
+      </div>
+      <div id="chartList" class="divide-y divide-gray-100"></div>
+    </div>
+  </div>
+
+  <!-- Add / Update Payment Modal -->
+  <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-xs w-full p-5 space-y-3">
+      <div>
+        <h3 id="payModalTitle" class="text-base font-extrabold text-gray-900">Jama Paisa Likhein</h3>
+        <p id="payModalSub" class="text-xs font-medium text-gray-500 mt-0.5 tabular-nums"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 text-center bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+        <div>
+          <p class="text-[10px] font-bold text-gray-500">Total</p>
+          <p id="payModalTotal" class="text-xs font-extrabold text-gray-900 tabular-nums">₹0</p>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-emerald-700">Mila</p>
+          <p id="payModalPaid" class="text-xs font-extrabold text-emerald-700 tabular-nums">₹0</p>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-amber-700">Baaki</p>
+          <p id="payModalDue" class="text-xs font-extrabold text-amber-700 tabular-nums">₹0</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="payAddInput" class="block text-xs font-bold text-gray-700 mb-1">Aaj kitna ₹ mila?</label>
+        <input id="payAddInput" type="number" min="0" step="10" placeholder="Jaise: 500"
+          class="w-full h-11 px-3 rounded-xl bg-gray-50 border-2 border-gray-300 text-base font-extrabold text-gray-900 tabular-nums focus:outline-none focus:border-emerald-600 focus:bg-white" />
+      </div>
+
+      <button type="button" id="payFullBtn"
+        class="w-full py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-extrabold cursor-pointer transition">
+        Poora Baaki Jama Karein
+      </button>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="payCancelBtn" class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700 cursor-pointer">Band Karein</button>
+        <button type="button" id="paySaveBtn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white cursor-pointer">Jama Jodein</button>
+      </div>
+
+      <button type="button" id="payResetBtn" class="w-full py-1.5 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">
+        Jama 0 (Poora Baaki) karein
+      </button>
+    </div>
+  </div>
+
+  <!-- Clear All Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 max-w-xs w-full p-5 text-center">
+      <h3 class="text-base font-extrabold text-gray-900">Sabhi naam hatane hain?</h3>
+      <p class="text-sm text-gray-600 mt-1.5">Logo ka poora save kiya hisaab clear ho jayega.</p>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button type="button" id="cancelClearBtn" class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-bold text-gray-700 cursor-pointer">Nahi</button>
+        <button type="button" id="confirmClearBtn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-bold text-white cursor-pointer">Haan, Hatao</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 bg-gray-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg">
+    Copy ho gaya!
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_RATE_KEY = 'gen_simple_rate_v1';
+      const STORAGE_LIST_KEY = 'gen_simple_customers_v1';
+
+      const CHART_ITEMS = [
+        { label: '5 min', h: 0, m: 5 },
+        { label: '10 min', h: 0, m: 10 },
+        { label: '15 min', h: 0, m: 15 },
+        { label: '18 min', h: 0, m: 18 },
+        { label: '30 min', h: 0, m: 30 },
+        { label: '45 min', h: 0, m: 45 },
+        { label: '1 ghanta', h: 1, m: 0 },
+        { label: '1 ghanta 30 min', h: 1, m: 30 },
+        { label: '2 ghante', h: 2, m: 0 },
+        { label: '2 ghante 13 min', h: 2, m: 13 }
+      ];
+
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function formatDateHeading(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || 'Aaj';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const label = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        if (isoDate === getTodayISO()) return `${label} (Aaj)`;
+        return label;
+      }
+
+      function formatShortDate(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      }
+
+      let rate = 1200;
+      let hours = 2;
+      let minutes = 13;
+      let newEntryMode = 'due'; // 'due' | 'partial' | 'paid'
+      let selectedDateFilter = 'all';
+      let activePayCustomerId = null;
+      let customers = [];
+      let toastTimer = null;
+
+      try {
+        const savedRate = Number(localStorage.getItem(STORAGE_RATE_KEY));
+        if (Number.isFinite(savedRate) && savedRate > 0) rate = savedRate;
+        const savedList = JSON.parse(localStorage.getItem(STORAGE_LIST_KEY) || '[]');
+        if (Array.isArray(savedList)) {
+          customers = savedList.map(c => {
+            const amt = Math.max(0, Number(c.amount) || 0);
+            let paidAmt = 0;
+            if (typeof c.paidAmount === 'number' && Number.isFinite(c.paidAmount)) {
+              paidAmt = Math.min(amt, Math.max(0, c.paidAmount));
+            } else if (c.paid) {
+              paidAmt = amt;
+            }
+            return {
+              ...c,
+              amount: amt,
+              paidAmount: paidAmt,
+              date: c.date || getTodayISO(),
+              paidDate: paidAmt > 0 ? (c.paidDate || c.date || getTodayISO()) : ''
+            };
+          });
+        }
+      } catch (e) {}
+
+      const rateInput = document.getElementById('rateInput');
+      const hoursInput = document.getElementById('hoursInput');
+      const minutesInput = document.getElementById('minutesInput');
+      const customerNameInput = document.getElementById('customerNameInput');
+      const entryDateInput = document.getElementById('entryDateInput');
+      const statusDueBtn = document.getElementById('statusDueBtn');
+      const statusPartialBtn = document.getElementById('statusPartialBtn');
+      const statusPaidBtn = document.getElementById('statusPaidBtn');
+      const partialInputWrap = document.getElementById('partialInputWrap');
+      const partialAmountInput = document.getElementById('partialAmountInput');
+      const partialRemainingText = document.getElementById('partialRemainingText');
+      const dateFilterSelect = document.getElementById('dateFilterSelect');
+      const perMinText = document.getElementById('perMinText');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const detailDisplay = document.getElementById('detailDisplay');
+      const chartList = document.getElementById('chartList');
+      const customerList = document.getElementById('customerList');
+      const listActions = document.getElementById('listActions');
+      const confirmModal = document.getElementById('confirmModal');
+      const paymentModal = document.getElementById('paymentModal');
+      const payAddInput = document.getElementById('payAddInput');
+
+      rateInput.value = String(rate);
+      entryDateInput.value = getTodayISO();
+
+      function saveCustomers() {
+        try {
+          localStorage.setItem(STORAGE_LIST_KEY, JSON.stringify(customers));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmt(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        const isWhole = Math.abs(val - Math.round(val)) < 0.005;
+        return '₹' + val.toLocaleString('en-IN', {
+          minimumFractionDigits: isWhole ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatTimeLabel(totalMins) {
+        if (totalMins < 60) return `${totalMins} min`;
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        const hw = h === 1 ? 'ghanta' : 'ghante';
+        return m === 0 ? `${h} ${hw}` : `${h} ${hw} ${m} min`;
+      }
+
+      function getCurrentBill() {
+        return (hours * 60 + minutes) * ((rate > 0 ? rate : 0) / 60);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2000);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg);
+          }).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Copy nahi ho paya');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function updatePartialPreview() {
+        const bill = getCurrentBill();
+        const entered = Math.max(0, Number(partialAmountInput.value) || 0);
+        const rem = Math.max(0, bill - entered);
+        partialRemainingText.textContent = fmt(rem);
+      }
+
+      function updateStatusButtons() {
+        const base = 'py-2 px-1 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition ';
+        statusDueBtn.className = base + (newEntryMode === 'due'
+          ? 'bg-amber-100 border-amber-400 text-amber-900'
+          : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-amber-50');
+        statusPartialBtn.className = base + (newEntryMode === 'partial'
+          ? 'bg-blue-100 border-blue-400 text-blue-900'
+          : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-blue-50');
+        statusPaidBtn.className = base + (newEntryMode === 'paid'
+          ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+          : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-emerald-50');
+
+        if (newEntryMode === 'partial') {
+          partialInputWrap.classList.remove('hidden');
+          updatePartialPreview();
+        } else {
+          partialInputWrap.classList.add('hidden');
+        }
+      }
+
+      function renderCalculator() {
+        const safeRate = rate > 0 ? rate : 0;
+        const perMin = safeRate / 60;
+        const totalMins = hours * 60 + minutes;
+        const hCost = hours * safeRate;
+        const mCost = minutes * perMin;
+        const total = totalMins * perMin;
+
+        perMinText.textContent = fmt(perMin);
+        totalDisplay.textContent = fmt(total);
+
+        if (totalMins === 0) {
+          detailDisplay.textContent = 'Upar ghante ya minute likhein';
+        } else if (hours > 0 && minutes > 0) {
+          const hw = hours === 1 ? 'ghanta' : 'ghante';
+          detailDisplay.textContent = `${hours} ${hw} = ${fmt(hCost)}  +  ${minutes} min = ${fmt(mCost)}`;
+        } else if (hours > 0) {
+          const hw = hours === 1 ? 'ghanta' : 'ghante';
+          detailDisplay.textContent = `${hours} ${hw} × ${fmt(safeRate)} = ${fmt(total)}`;
+        } else {
+          detailDisplay.textContent = `${minutes} min × ${fmt(perMin)} = ${fmt(total)}`;
+        }
+
+        if (newEntryMode === 'partial') updatePartialPreview();
+
+        chartList.innerHTML = CHART_ITEMS.map(item => {
+          const itemMins = item.h * 60 + item.m;
+          const itemCost = itemMins * perMin;
+          const active = itemMins === totalMins;
+          return `
+            <button type="button" data-ch="${item.h}" data-cm="${item.m}"
+              class="w-full px-4 py-3 flex items-center justify-between text-left cursor-pointer transition ${active ? 'bg-emerald-50' : 'hover:bg-gray-50'}">
+              <span class="text-sm font-bold ${active ? 'text-emerald-800' : 'text-gray-800'}">${item.label}</span>
+              <span class="text-base font-extrabold tabular-nums ${active ? 'text-emerald-700' : 'text-gray-900'}">${fmt(itemCost)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderDateFilterOptions() {
+        const uniqueDates = Array.from(new Set(customers.map(c => c.date || getTodayISO()))).sort().reverse();
+        if (selectedDateFilter !== 'all' && !uniqueDates.includes(selectedDateFilter)) {
+          selectedDateFilter = 'all';
+        }
+        dateFilterSelect.innerHTML = `<option value="all">Sabhi Dates</option>` +
+          uniqueDates.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(formatDateHeading(d))}</option>`).join('');
+        dateFilterSelect.value = selectedDateFilter;
+      }
+
+      function renderCustomers() {
+        renderDateFilterOptions();
+
+        const visible = selectedDateFilter === 'all'
+          ? customers
+          : customers.filter(c => (c.date || getTodayISO()) === selectedDateFilter);
+
+        const countEl = document.getElementById('customerCount');
+        const grandEl = document.getElementById('grandTotalDisplay');
+        const paidEl = document.getElementById('paidTotalDisplay');
+        const dueEl = document.getElementById('dueTotalDisplay');
+
+        let paidTotal = 0;
+        let dueTotal = 0;
+        visible.forEach(c => {
+          const amt = Math.max(0, Number(c.amount) || 0);
+          const paid = Math.min(amt, Math.max(0, Number(c.paidAmount) || 0));
+          paidTotal += paid;
+          dueTotal += Math.max(0, amt - paid);
+        });
+
+        countEl.textContent = String(visible.length);
+        paidEl.textContent = fmt(paidTotal);
+        dueEl.textContent = fmt(dueTotal);
+        grandEl.textContent = fmt(paidTotal + dueTotal);
+
+        if (visible.length === 0) {
+          customerList.innerHTML = `
+            <div class="py-7 px-4 text-center text-sm text-gray-500">
+              Abhi kisi ka naam save nahi hai.<br />
+              <span class="text-xs text-gray-400">Upar naam aur date chunein, phir <strong>Date ke Saath Save Karein</strong> dabayein.</span>
+            </div>
+          `;
+          listActions.classList.add('hidden');
+          return;
+        }
+
+        listActions.classList.remove('hidden');
+
+        // Group by date descending
+        const groups = {};
+        visible.forEach(c => {
+          const d = c.date || getTodayISO();
+          if (!groups[d]) groups[d] = [];
+          groups[d].push(c);
+        });
+        const sortedDates = Object.keys(groups).sort().reverse();
+
+        customerList.innerHTML = sortedDates.map(dateKey => {
+          const items = groups[dateKey];
+          const dayTotal = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+          const dayDue = items.reduce((s, i) => {
+            const amt = Math.max(0, Number(i.amount) || 0);
+            const paid = Math.min(amt, Math.max(0, Number(i.paidAmount) || 0));
+            return s + Math.max(0, amt - paid);
+          }, 0);
+
+          const rowsHtml = items.map(c => {
+            const amt = Math.max(0, Number(c.amount) || 0);
+            const paid = Math.min(amt, Math.max(0, Number(c.paidAmount) || 0));
+            const due = Math.max(0, amt - paid);
+            const isSettled = due < 0.01;
+            const paidInfo = (paid > 0 && c.paidDate) ? ` · Jama: ${formatShortDate(c.paidDate)}` : '';
+
+            return `
+              <div class="px-4 py-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-extrabold text-gray-900 truncate">${escapeHtml(c.name)}</p>
+                    <p class="text-xs font-medium text-gray-500 tabular-nums">
+                      ${escapeHtml(formatTimeLabel(c.totalMins))}${escapeHtml(paidInfo)}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-pay-id="${escapeHtml(c.id)}"
+                      class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border cursor-pointer transition ${isSettled ? 'bg-emerald-100 text-emerald-900 border-emerald-400' : 'bg-blue-50 text-blue-800 border-blue-300 hover:bg-blue-100'}">
+                      ${isSettled ? 'Poora Mil Gaya' : '+ Jama'}
+                    </button>
+                    <button type="button" data-del-id="${escapeHtml(c.id)}" aria-label="Hatao"
+                      class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-lg font-bold cursor-pointer">×</button>
+                  </div>
+                </div>
+
+                <!-- Total / Mila / Baaki Mini Strip -->
+                <div class="grid grid-cols-3 gap-1.5 text-center bg-gray-50 border border-gray-200/80 rounded-xl py-1.5 px-2 tabular-nums">
+                  <div>
+                    <span class="block text-[10px] font-bold text-gray-500">Total</span>
+                    <span class="text-xs font-extrabold text-gray-900">${fmt(amt)}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] font-bold text-emerald-700">Mila</span>
+                    <span class="text-xs font-extrabold text-emerald-700">${fmt(paid)}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] font-bold ${isSettled ? 'text-gray-400' : 'text-amber-700'}">Baaki</span>
+                    <span class="text-xs font-extrabold ${isSettled ? 'text-gray-400' : 'text-amber-700'}">${fmt(due)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="border-b border-gray-200 last:border-b-0">
+              <div class="px-4 py-2 bg-gray-100/90 flex items-center justify-between gap-2 border-b border-gray-200/70">
+                <span class="text-xs font-extrabold text-gray-800">${escapeHtml(formatDateHeading(dateKey))}</span>
+                <span class="text-[11px] font-bold text-gray-600 tabular-nums">Total: ${fmt(dayTotal)} · Baaki: ${fmt(dayDue)}</span>
+              </div>
+              <div class="divide-y divide-gray-100">
+                ${rowsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openPaymentModal(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        activePayCustomerId = id;
+        const amt = Math.max(0, Number(c.amount) || 0);
+        const paid = Math.min(amt, Math.max(0, Number(c.paidAmount) || 0));
+        const due = Math.max(0, amt - paid);
+
+        document.getElementById('payModalTitle').textContent = c.name;
+        document.getElementById('payModalSub').textContent = `${formatDateHeading(c.date)} · ${formatTimeLabel(c.totalMins)}`;
+        document.getElementById('payModalTotal').textContent = fmt(amt);
+        document.getElementById('payModalPaid').textContent = fmt(paid);
+        document.getElementById('payModalDue').textContent = fmt(due);
+        document.getElementById('payFullBtn').textContent = due > 0 ? `Poora Baaki Jama Karein (${fmt(due)})` : 'Poora Bill Jama Hai';
+        document.getElementById('payFullBtn').disabled = due < 0.01;
+        document.getElementById('payFullBtn').classList.toggle('opacity-50', due < 0.01);
+        payAddInput.value = '';
+        paymentModal.classList.remove('hidden');
+        setTimeout(() => payAddInput.focus(), 50);
+      }
+
+      function closePaymentModal() {
+        activePayCustomerId = null;
+        paymentModal.classList.add('hidden');
+      }
+
+      function setTime(h, m) {
+        hours = Math.max(0, h);
+        minutes = Math.max(0, m);
+        hoursInput.value = String(hours);
+        minutesInput.value = String(minutes);
+        renderCalculator();
+      }
+
+      rateInput.addEventListener('input', () => {
+        const v = Number(rateInput.value);
+        rate = Number.isFinite(v) && v >= 0 ? v : 0;
+        try {
+          if (rate > 0) localStorage.setItem(STORAGE_RATE_KEY, String(rate));
+        } catch (e) {}
+        renderCalculator();
+      });
+
+      hoursInput.addEventListener('input', () => {
+        hours = Math.max(0, parseInt(hoursInput.value, 10) || 0);
+        renderCalculator();
+      });
+
+      minutesInput.addEventListener('input', () => {
+        minutes = Math.max(0, parseInt(minutesInput.value, 10) || 0);
+        renderCalculator();
+      });
+
+      partialAmountInput.addEventListener('input', updatePartialPreview);
+
+      document.getElementById('hoursPlus').addEventListener('click', () => setTime(hours + 1, minutes));
+      document.getElementById('hoursMinus').addEventListener('click', () => setTime(hours - 1, minutes));
+
+      document.getElementById('minutesPlus').addEventListener('click', () => {
+        let nextM = minutes + 1;
+        let nextH = hours;
+        if (nextM >= 60) {
+          nextH += Math.floor(nextM / 60);
+          nextM = nextM % 60;
+        }
+        setTime(nextH, nextM);
+      });
+
+      document.getElementById('minutesMinus').addEventListener('click', () => {
+        if (minutes > 0) {
+          setTime(hours, minutes - 1);
+        } else if (hours > 0) {
+          setTime(hours - 1, 59);
+        }
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTime(Number(btn.getAttribute('data-h')) || 0, Number(btn.getAttribute('data-m')) || 0);
+        });
+      });
+
+      chartList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-ch]');
+        if (!btn) return;
+        setTime(Number(btn.getAttribute('data-ch')) || 0, Number(btn.getAttribute('data-cm')) || 0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => setTime(0, 0));
+
+      statusDueBtn.addEventListener('click', () => {
+        newEntryMode = 'due';
+        updateStatusButtons();
+      });
+      statusPartialBtn.addEventListener('click', () => {
+        newEntryMode = 'partial';
+        updateStatusButtons();
+      });
+      statusPaidBtn.addEventListener('click', () => {
+        newEntryMode = 'paid';
+        updateStatusButtons();
+      });
+
+      dateFilterSelect.addEventListener('change', () => {
+        selectedDateFilter = dateFilterSelect.value;
+        renderCustomers();
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const totalMins = hours * 60 + minutes;
+        if (totalMins === 0) {
+          showToast('Pehle samay dalein');
+          return;
+        }
+        const total = totalMins * (rate / 60);
+        const name = customerNameInput.value.trim();
+        const dt = formatShortDate(entryDateInput.value || getTodayISO());
+        const prefix = name ? `${name} - ` : '';
+        let statusLine = 'Baaki hai';
+        if (newEntryMode === 'paid') {
+          statusLine = 'Payment Mil Gaya';
+        } else if (newEntryMode === 'partial') {
+          const got = Math.min(total, Math.max(0, Number(partialAmountInput.value) || 0));
+          statusLine = `Mila: ${fmt(got)}, Baaki: ${fmt(Math.max(0, total - got))}`;
+        }
+        const msg = `${prefix}Generator Bill (${dt}): ${formatTimeLabel(totalMins)} = ${fmt(total)} [${statusLine}]`;
+        copyText(msg, 'Bill copy ho gaya!');
+      });
+
+      // Save customer entry
+      document.getElementById('saveCustomerBtn').addEventListener('click', () => {
+        const totalMins = hours * 60 + minutes;
+        if (totalMins === 0) {
+          showToast('Pehle samay dalein');
+          return;
+        }
+        const rawName = customerNameInput.value.trim();
+        const name = rawName || `Grahak #${customers.length + 1}`;
+        const dateVal = entryDateInput.value || getTodayISO();
+        const amount = totalMins * (rate / 60);
+
+        let paidAmount = 0;
+        if (newEntryMode === 'paid') {
+          paidAmount = amount;
+        } else if (newEntryMode === 'partial') {
+          paidAmount = Math.min(amount, Math.max(0, Number(partialAmountInput.value) || 0));
+        }
+
+        customers.unshift({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          date: dateVal,
+          totalMins,
+          rate,
+          amount,
+          paidAmount,
+          paidDate: paidAmount > 0 ? getTodayISO() : ''
+        });
+
+        customerNameInput.value = '';
+        partialAmountInput.value = '';
+        saveCustomers();
+        renderCustomers();
+        showToast(`${name} (${formatShortDate(dateVal)}) save ho gaya!`);
+      });
+
+      // List button clicks
+      customerList.addEventListener('click', (e) => {
+        const payBtn = e.target.closest('button[data-pay-id]');
+        if (payBtn) {
+          openPaymentModal(payBtn.getAttribute('data-pay-id'));
+          return;
+        }
+        const delBtn = e.target.closest('button[data-del-id]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-id');
+          customers = customers.filter(c => c.id !== id);
+          saveCustomers();
+          renderCustomers();
+        }
+      });
+
+      // Payment modal handlers
+      document.getElementById('payCancelBtn').addEventListener('click', closePaymentModal);
+      paymentModal.addEventListener('click', (e) => {
+        if (e.target === paymentModal) closePaymentModal();
+      });
+
+      document.getElementById('paySaveBtn').addEventListener('click', () => {
+        if (!activePayCustomerId) return;
+        const addVal = Math.max(0, Number(payAddInput.value) || 0);
+        if (addVal <= 0) {
+          showToast('Kitna ₹ mila wo dalein');
+          return;
+        }
+        customers = customers.map(c => {
+          if (c.id !== activePayCustomerId) return c;
+          const amt = Math.max(0, Number(c.amount) || 0);
+          const nextPaid = Math.min(amt, (Number(c.paidAmount) || 0) + addVal);
+          return { ...c, paidAmount: nextPaid, paidDate: getTodayISO() };
+        });
+        saveCustomers();
+        renderCustomers();
+        closePaymentModal();
+        showToast(`${fmt(addVal)} jama jud gaya!`);
+      });
+
+      document.getElementById('payFullBtn').addEventListener('click', () => {
+        if (!activePayCustomerId) return;
+        customers = customers.map(c => {
+          if (c.id !== activePayCustomerId) return c;
+          return { ...c, paidAmount: Math.max(0, Number(c.amount) || 0), paidDate: getTodayISO() };
+        });
+        saveCustomers();
+        renderCustomers();
+        closePaymentModal();
+        showToast('Poora payment jama ho gaya!');
+      });
+
+      document.getElementById('payResetBtn').addEventListener('click', () => {
+        if (!activePayCustomerId) return;
+        customers = customers.map(c => {
+          if (c.id !== activePayCustomerId) return c;
+          return { ...c, paidAmount: 0, paidDate: '' };
+        });
+        saveCustomers();
+        renderCustomers();
+        closePaymentModal();
+        showToast('Jama 0 ho gaya (poora baaki)');
+      });
+
+      // Copy date-wise list
+      document.getElementById('copyAllBtn').addEventListener('click', () => {
+        const visible = selectedDateFilter === 'all'
+          ? customers
+          : customers.filter(c => (c.date || getTodayISO()) === selectedDateFilter);
+        if (visible.length === 0) return;
+
+        const groups = {};
+        let paidTotal = 0;
+        let dueTotal = 0;
+        visible.forEach(c => {
+          const d = c.date || getTodayISO();
+          if (!groups[d]) groups[d] = [];
+          groups[d].push(c);
+          const amt = Math.max(0, Number(c.amount) || 0);
+          const paid = Math.min(amt, Math.max(0, Number(c.paidAmount) || 0));
+          paidTotal += paid;
+          dueTotal += Math.max(0, amt - paid);
+        });
+
+        const lines = ['*Generator Logo ka Hisaab*'];
+        Object.keys(groups).sort().reverse().forEach(dateKey => {
+          lines.push(`\n${formatDateHeading(dateKey)}:`);
+          groups[dateKey].forEach((c, idx) => {
+            const amt = Math.max(0, Number(c.amount) || 0);
+            const paid = Math.min(amt, Math.max(0, Number(c.paidAmount) || 0));
+            const due = Math.max(0, amt - paid);
+            lines.push(`${idx + 1}. ${c.name} (${formatTimeLabel(c.totalMins)}) - Total: ${fmt(amt)}, Mila: ${fmt(paid)}, Baaki: ${fmt(due)}`);
+          });
+        });
+        lines.push(`\nKul Mil Gaya: ${fmt(paidTotal)}`);
+        lines.push(`Kul Baaki: ${fmt(dueTotal)}`);
+        lines.push(`Kul Total: ${fmt(paidTotal + dueTotal)}`);
+        copyText(lines.join('\n'), 'Poora hisaab copy ho gaya!');
+      });
+
+      // Clear all modal
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+      });
+      document.getElementById('cancelClearBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+      });
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        customers = [];
+        selectedDateFilter = 'all';
+        saveCustomers();
+        renderCustomers();
+        confirmModal.classList.add('hidden');
+        showToast('Poora hisaab saaf ho gaya');
+      });
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) confirmModal.classList.add('hidden');
+      });
+
+      updateStatusButtons();
+      renderCalculator();
+      renderCustomers();
+    })();
+  </script>
+</body>
+</html>
