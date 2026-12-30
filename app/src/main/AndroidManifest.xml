@@ -5,7 +5,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="${appName}"
+        android:icon="@drawable/ic_launcher"
+        
+     android:label="${appName}"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
 
