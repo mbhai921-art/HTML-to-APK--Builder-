@@ -457,6 +457,77 @@ details.panel summary{cursor:pointer;font-weight:800;font-size:15px}
   .h-val{font-size:18px}
   form{grid-template-columns:1fr}
 }
+
+/* Voice Robot Assistant */
+.voice-fab{
+  position:fixed;right:18px;bottom:18px;z-index:250;
+  border:0;border-radius:99px;padding:12px 16px;
+  background:linear-gradient(135deg,#4154f1,#7c3aed);
+  color:#fff;font-weight:800;font-size:14.5px;
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  box-shadow:0 10px 28px rgba(65,84,241,.45);
+  animation:voiceFloat 2.8s ease-in-out infinite;
+}
+.voice-fab:hover{filter:brightness(1.08);transform:scale(1.04)}
+.voice-fab .vf-ico{font-size:22px;line-height:1}
+@keyframes voiceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes botTalk{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.robot-stage{
+  text-align:center;padding:14px 10px;border-radius:18px;
+  background:var(--surf-2);border:1.5px solid var(--line);margin-bottom:12px;
+}
+.robot-avatar{
+  width:88px;height:88px;margin:0 auto 10px;border-radius:50%;
+  background:linear-gradient(135deg,#4154f1,#9333ea);
+  display:grid;place-items:center;font-size:44px;color:#fff;
+  box-shadow:0 8px 24px rgba(65,84,241,.35);
+  position:relative;
+}
+.robot-avatar.listening{
+  background:linear-gradient(135deg,#d13b4f,#f06543);
+  --glow:rgba(209,59,79,.45);
+  animation:pulseRing 1.2s ease-out infinite,botTalk .9s ease-in-out infinite;
+}
+.robot-avatar.speaking{
+  background:linear-gradient(135deg,#0b875b,#16a34a);
+  --glow:rgba(11,135,91,.45);
+  animation:pulseRing 1.3s ease-out infinite,botTalk .6s ease-in-out infinite;
+}
+.robot-msg{font-size:15px;font-weight:700;color:var(--ink);min-height:40px}
+.robot-heard{
+  margin-top:8px;padding:8px 12px;border-radius:12px;
+  background:var(--surf);border:1px dashed var(--line);
+  font-size:13px;color:var(--muted);min-height:36px;
+}
+.voice-confirm{
+  background:var(--surf-2);border:2px solid var(--blue);border-radius:16px;
+  padding:12px;margin-bottom:12px;text-align:center;
+}
+.voice-confirm b{font-size:18px;color:var(--blue)}
+.voice-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.v-btn{
+  border:0;border-radius:14px;padding:12px 10px;font-weight:800;
+  font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.v-mic{background:linear-gradient(135deg,#d13b4f,#f06543);color:#fff}
+.v-speak{background:linear-gradient(135deg,#0b875b,#16a34a);color:#fff}
+.v-save{background:linear-gradient(135deg,#4154f1,#7c3aed);color:#fff}
+.v-cancel{background:var(--surf-2);color:var(--ink);border:1.5px solid var(--line)}
+.voice-examples{
+  margin-top:12px;font-size:12px;color:var(--muted);text-align:left;
+  background:var(--surf-2);padding:10px 12px;border-radius:12px;
+}
+.speak-mini{
+  border:1.5px solid var(--line);background:var(--surf);color:var(--blue);
+  border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.speak-mini:hover{border-color:var(--blue)}
+.auto-save-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--muted);margin-top:8px;
+}
+.auto-save-row input{width:auto;accent-color:var(--blue)}
+
 </style>
 </head>
 <body>
@@ -501,7 +572,10 @@ details.panel summary{cursor:pointer;font-weight:800;font-size:15px}
   <!-- TOP HIGHLIGHT CIRCLES (Clickable!) -->
   <div class="sec-head" style="margin-top:8px">
     <h2>✨ Top Highlights</h2>
-    <small>Kisi bhi circle par click karein — date-wise detail khulegi</small>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="speak-mini" id="speakSummaryBtn" title="Aaj ka hisaab bol kar suno">🔊 Suno (Hisaab)</button>
+      <small>Kisi bhi circle par click karein</small>
+    </div>
   </div>
 
   <section class="highlights-main">
@@ -863,6 +937,63 @@ details.panel summary{cursor:pointer;font-weight:800;font-size:15px}
       <button type="button" class="modal-close" id="modalClose" aria-label="Band karein">×</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+
+<!-- Floating Voice Robot Button -->
+<button type="button" class="voice-fab" id="voiceFab" aria-label="Bol kar entry karein">
+  <span class="vf-ico">🤖</span>
+  <span>🎙️ Bolo</span>
+</button>
+
+<!-- Voice Robot Modal -->
+<div class="modal-backdrop" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <div class="modal-title">
+        <div class="modal-ico">🤖</div>
+        <div>
+          <h3 id="voiceTitle">Bolkar Hisaab Robot</h3>
+          <small>Hindi / Hinglish mein bolein — main sun kar save karunga</small>
+        </div>
+      </div>
+      <button type="button" class="modal-close" id="voiceClose" aria-label="Band karein">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="robot-stage">
+        <div class="robot-avatar" id="robotAvatar">🤖</div>
+        <div class="robot-msg" id="robotMsg">Namaste! Neeche "Bolo" dabakar apna hisaab bolein.</div>
+        <div class="robot-heard" id="robotHeard">Aapki awaaz yahan dikhegi…</div>
+      </div>
+
+      <div class="voice-confirm" id="voiceConfirmBox" hidden>
+        <div id="voiceConfirmText" style="font-size:14px;font-weight:700"></div>
+        <div class="voice-btn-row">
+          <button type="button" class="v-btn v-save" id="voiceSaveBtn">✅ Save Karo</button>
+          <button type="button" class="v-btn v-cancel" id="voiceRetryBtn">🔁 Dobara Bolo</button>
+        </div>
+      </div>
+
+      <div class="voice-btn-row">
+        <button type="button" class="v-btn v-mic" id="voiceListenBtn">🎙️ Bolo (Entry)</button>
+        <button type="button" class="v-btn v-speak" id="voiceSpeakBtn">🔊 Hisaab Suno</button>
+      </div>
+
+      <label class="auto-save-row">
+        <input type="checkbox" id="voiceAutoSave">
+        <span>Bolte hi apne aap Save ho jaye (Auto-Save)</span>
+      </label>
+
+      <div class="voice-examples">
+        <b>Aise bol sakte hain:</b><br>
+        • "200 ka petrol bharwaya"<br>
+        • "30 ki chai aur samosa"<br>
+        • "500 ka ghar ka ration"<br>
+        • "800 kamai hui" / "1000 customer se online mila"<br>
+        • "Aaj ka hisaab batao" (main bol kar sunaunga)
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1985,6 +2116,256 @@ $("themeBtn").addEventListener("click", () => {
 
 document.querySelectorAll(".save-btn").forEach(b => b.disabled = true);
 connect();
+
+// ==================== VOICE ROBOT ASSISTANT ====================
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+let pendingVoiceEntry = null;
+
+function setRobotState(state, msg) {
+  const av = $("robotAvatar");
+  av.classList.remove("listening", "speaking");
+  if (state === "listening") av.classList.add("listening");
+  if (state === "speaking") av.classList.add("speaking");
+  if (msg) $("robotMsg").textContent = msg;
+}
+
+function speakHindi(text, onDone) {
+  if (!("speechSynthesis" in window)) {
+    if (onDone) onDone();
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "hi-IN";
+    u.rate = 0.96;
+    u.pitch = 1.05;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("hi"));
+    if (hiVoice) u.voice = hiVoice;
+    u.onstart = () => setRobotState("speaking", text);
+    u.onend = () => {
+      setRobotState("idle");
+      if (onDone) onDone();
+    };
+    u.onerror = () => {
+      setRobotState("idle");
+      if (onDone) onDone();
+    };
+    window.speechSynthesis.speak(u);
+  } catch {
+    setRobotState("idle");
+    if (onDone) onDone();
+  }
+}
+
+function getTodaySummarySpeech() {
+  const tList = entries.filter(e => e.date === today);
+  const tEarn = sumType(tList, "earning");
+  const tExp = sumType(tList, "expense");
+  const tRec = sumType(tList, "received");
+  const tCash = tList.filter(e => e.type === "received" && e.mode === "cash").reduce((s, e) => s + Number(e.amount), 0);
+  const tOnl = tList.filter(e => e.type === "received" && e.mode === "online").reduce((s, e) => s + Number(e.amount), 0);
+  const mList = entries.filter(e => e.date.slice(0, 7) === currentMonth);
+  const mNet = sumType(mList, "received") - sumType(mList, "expense");
+  return `Aaj ki kamai ${Math.round(tEarn)} rupaye hai. Aaj ka kharcha ${Math.round(tExp)} rupaye hai. Customer se ${Math.round(tRec)} rupaye mile, jisme cash ${Math.round(tCash)} aur online ${Math.round(tOnl)} rupaye hain. Is mahine ki net bachat ${Math.round(mNet)} rupaye hai.`;
+}
+
+function normalizeHindiDigits(str) {
+  const map = { "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+  return String(str || "").replace(/[०-९]/g, d => map[d]);
+}
+
+function parseSpokenAmount(txt) {
+  const clean = normalizeHindiDigits(txt).toLowerCase().replace(/,/g, "");
+  const m = clean.match(/(\d+(?:\.\d+)?)/);
+  if (m) return Number(m[1]);
+  const words = [
+    ["dedh sau", 150], ["डेढ़ सौ", 150], ["dhai sau", 250], ["ढाई सौ", 250],
+    ["paanch sau", 500], ["panch sau", 500], ["पांच सौ", 500], ["पाँच सौ", 500],
+    ["char sau", 400], ["चार सौ", 400], ["teen sau", 300], ["तीन सौ", 300],
+    ["do sau", 200], ["दो सौ", 200], ["sau", 100], ["सौ", 100],
+    ["hazaar", 1000], ["hajar", 1000], ["हजार", 1000], ["हज़ार", 1000],
+    ["pachas", 50], ["पचास", 50], ["tees", 30], ["तीस", 30], ["bees", 20], ["बीस", 20], ["das", 10], ["दस", 10]
+  ];
+  for (const [w, v] of words) {
+    if (clean.includes(w)) return v;
+  }
+  return 0;
+}
+
+function parseVoiceCommand(rawText) {
+  const t = normalizeHindiDigits(rawText).toLowerCase().trim();
+  // Summary / read-aloud commands
+  if (/hisaab batao|hisab batao|kitna kharch|kitni kamai|total batao|bachat batao|summary|हिसाब बताओ|कितना खर्च|कितनी कमाई|टोटल|बचत बताओ/.test(t) && parseSpokenAmount(t) === 0) {
+    return { action: "summary" };
+  }
+
+  const amount = parseSpokenAmount(t);
+  if (!(amount > 0)) return { action: "error", msg: "Mujhe amount samajh nahi aaya. Jaise bolein: 200 ka petrol." };
+
+  // Date detection
+  let date = today;
+  if (/parso|परसों/.test(t)) {
+    const d = new Date(); d.setDate(d.getDate() - 2); date = localDate(d);
+  } else if (/\bkal\b|कल/.test(t)) {
+    const d = new Date(); d.setDate(d.getDate() - 1); date = localDate(d);
+  }
+
+  // Type detection
+  let type = "expense";
+  let mode = "";
+  let group = "food";
+  let category = "Tea / Chai";
+
+  if (/customer|received|mila|mile|payment|पेमेंट|ग्राहक|मिला|मिले/.test(t)) {
+    type = "received";
+    mode = /online|upi|gpay|google pay|phonepe|phone pe|paytm|bank|ऑनलाइन/.test(t) ? "online" : "cash";
+    category = "Customer payment";
+  } else if (/kamai|kamaya|earning|income|कमाई|कमाया|इनकम/.test(t)) {
+    type = "earning";
+    category = /delivery|trip|डिलीवरी|ट्रिप/.test(t) ? "Delivery / Trip" : "Service earning";
+  } else {
+    type = "expense";
+    if (/petrol|पेट्रोल/.test(t)) { group = "fuel"; category = "Petrol"; }
+    else if (/cng|सीएनजी/.test(t)) { group = "fuel"; category = "CNG"; }
+    else if (/diesel|डीजल|oil|service|सर्विस|ऑयल/.test(t)) { group = "fuel"; category = "Service / Oil"; }
+    else if (/parking|toll|पार्किंग|टोल/.test(t)) { group = "fuel"; category = "Parking / Toll"; }
+    else if (/puncture|repair|पंचर|रिपेयर/.test(t)) { group = "fuel"; category = "Puncture / Repair"; }
+    else if (/samosa|समोसा/.test(t)) { group = "food"; category = "Samosa"; }
+    else if (/chai|tea|चाय/.test(t)) { group = "food"; category = "Tea / Chai"; }
+    else if (/khana|lunch|dinner|roti|खाना/.test(t)) { group = "food"; category = "Khana / Food"; }
+    else if (/nashta|breakfast|नाश्ता/.test(t)) { group = "food"; category = "Nashta"; }
+    else if (/cold drink|pepsi|coke|snack|कोल्ड/.test(t)) { group = "food"; category = "Cold Drink / Snacks"; }
+    else if (/ration|kirana|atta|chawal|राशन|किराना/.test(t)) { group = "ration"; category = "Ration / Kirana"; }
+    else if (/sabzi|sabji|fruit|सब्जी|फल/.test(t)) { group = "ration"; category = "Sabzi / Fruits"; }
+    else if (/doodh|milk|dairy|दूध/.test(t)) { group = "ration"; category = "Doodh / Dairy"; }
+    else if (/gas|bijli|bill|गैस|बिजली|बिल/.test(t)) { group = "ration"; category = "Gas / Bijli Bill"; }
+    else if (/party|पार्टी/.test(t)) { group = "personal"; category = "Party"; }
+    else if (/drink|daru|daaru|beer|wine|दारू|बीयर/.test(t)) { group = "personal"; category = "Drink"; }
+    else if (/shop|kapde|शॉपिंग|कपड़े/.test(t)) { group = "personal"; category = "Shopping"; }
+    else if (/recharge|mobile|रिचार्ज|मोबाइल/.test(t)) { group = "personal"; category = "Mobile Recharge"; }
+    else { group = "personal"; category = "Personal Other"; }
+  }
+
+  const entry = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    type, amount, category, mode, date,
+    note: "Voice: " + rawText.trim()
+  };
+  if (type === "expense") entry.group = group;
+
+  const dateWord = date === today ? "aaj" : formatDayMonth(date);
+  let speech = "";
+  if (type === "expense") speech = `${Math.round(amount)} rupaye ka ${category} (${GROUPS[group].label}) ${dateWord} ke kharche mein add karun?`;
+  else if (type === "earning") speech = `${Math.round(amount)} rupaye ki kamai ${dateWord} mein add karun?`;
+  else speech = `Customer se ${Math.round(amount)} rupaye ${mode} payment ${dateWord} mein add karun?`;
+
+  return { action: "entry", entry, speech };
+}
+
+function savePendingVoiceEntry() {
+  if (!pendingVoiceEntry || !ready) return;
+  const e = pendingVoiceEntry;
+  pendingVoiceEntry = null;
+  $("voiceConfirmBox").hidden = true;
+  entries.push(e);
+  saveData(e.date.slice(0, 7)).then(() => {
+    const okMsg = `${Math.round(e.amount)} rupaye save ho gaye!`;
+    showToast(`${money(e.amount)} save ho gaya!`);
+    speakHindi(okMsg);
+  }, () => {
+    showToast("Save nahi hua!");
+    speakHindi("Maaf kijiye, save nahi ho saka.");
+  });
+}
+
+function startVoiceListening() {
+  if (!SpeechRec) {
+    const m = "Is browser mein mic voice recognition support nahi hai. Kripya Google Chrome mein kholein.";
+    setRobotState("idle", m);
+    speakHindi(m);
+    return;
+  }
+  if (isListening && recognition) {
+    try { recognition.stop(); } catch {}
+    return;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  recognition = new SpeechRec();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    $("voiceListenBtn").textContent = "⏹ Sun Raha Hoon...";
+    $("voiceConfirmBox").hidden = true;
+    setRobotState("listening", "Boliye, main sun raha hoon…");
+  };
+  recognition.onresult = ev => {
+    const heard = ev.results[0][0].transcript;
+    $("robotHeard").textContent = `Aapne bola: "${heard}"`;
+    const parsed = parseVoiceCommand(heard);
+    if (parsed.action === "summary") {
+      speakHindi(getTodaySummarySpeech());
+    } else if (parsed.action === "error") {
+      setRobotState("idle", parsed.msg);
+      speakHindi(parsed.msg);
+    } else {
+      pendingVoiceEntry = parsed.entry;
+      if ($("voiceAutoSave").checked) {
+        savePendingVoiceEntry();
+      } else {
+        $("voiceConfirmText").innerHTML = `<b>${money(parsed.entry.amount)}</b> — ${esc(parsed.entry.category)}${parsed.entry.mode ? ` (${parsed.entry.mode})` : ""}<br><small style="color:var(--muted)">Date: ${formatShortDate(parsed.entry.date)}</small>`;
+        $("voiceConfirmBox").hidden = false;
+        speakHindi(parsed.speech);
+      }
+    }
+  };
+  recognition.onerror = ev => {
+    const msg = ev.error === "not-allowed"
+      ? "Mic permission allow karein, phir dobara dabayein."
+      : "Awaaz saaf nahi suni gayi, dobara bolein.";
+    setRobotState("idle", msg);
+  };
+  recognition.onend = () => {
+    isListening = false;
+    $("voiceListenBtn").textContent = "🎙️ Bolo (Entry)";
+  };
+  try { recognition.start(); } catch {}
+}
+
+function openVoiceModal() {
+  $("voiceModal").classList.add("open");
+  $("voiceConfirmBox").hidden = true;
+  pendingVoiceEntry = null;
+  setRobotState("idle", "Namaste! Bolo button dabakar apna kharcha ya kamai bolein.");
+}
+function closeVoiceModal() {
+  if (recognition && isListening) { try { recognition.stop(); } catch {} }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  $("voiceModal").classList.remove("open");
+}
+
+$("voiceFab").addEventListener("click", openVoiceModal);
+$("voiceClose").addEventListener("click", closeVoiceModal);
+$("voiceModal").addEventListener("click", ev => { if (ev.target === $("voiceModal")) closeVoiceModal(); });
+$("voiceListenBtn").addEventListener("click", startVoiceListening);
+$("voiceSpeakBtn").addEventListener("click", () => speakHindi(getTodaySummarySpeech()));
+$("speakSummaryBtn").addEventListener("click", () => speakHindi(getTodaySummarySpeech()));
+$("voiceSaveBtn").addEventListener("click", savePendingVoiceEntry);
+$("voiceRetryBtn").addEventListener("click", startVoiceListening);
+
+try {
+  $("voiceAutoSave").checked = localStorage.getItem("hisaab-voice-auto") === "1";
+  $("voiceAutoSave").addEventListener("change", ev => {
+    try { localStorage.setItem("hisaab-voice-auto", ev.target.checked ? "1" : "0"); } catch {}
+  });
+} catch {}
+
 </script>
 </body>
 </html>
